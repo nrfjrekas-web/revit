@@ -63,5 +63,5 @@ Keamanan: URL Web App bersifat publik, tetapi data hanya dikirim bila PIN benar.
 
 ## Untuk sekolah lain
 1. Buat Google Spreadsheet, tempel `backend/Code.gs`, ganti `GANTI_TOKEN_INI` dengan kata sandi Anda sendiri, jalankan `izinkan()`, lalu deploy sebagai aplikasi web.
-2. Isi URL `/exec` di `GAS_URL` (`js/core/config.js`) pada salinan Anda sendiri. Jangan commit TOKEN asli.
+2. Di website, ketuk **Sambungkan sekolah** dan tempel URL `/exec`. Tidak perlu mengubah kode.
 3. Buka aplikasi dan lakukan Pengaturan awal. Format P2SP ada di menu Laporan Revit (peran Operator).

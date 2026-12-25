@@ -4,6 +4,7 @@ function loginInfo(){const n=C().nama_sekolah;$('lgSub').textContent=n?'Administ
 function showSetup(){
  $('setup').innerHTML=`<h1 class="text-[28px] font-extrabold leading-tight" style="color:var(--navy)">Pengaturan awal</h1>
  <p class="mu mt-1 mb-5">Isi sekali saja. Semua bisa diubah nanti di Pengaturan.</p>
+ <button type="button" class="btn alt mb-5" onclick="sambungSekolah()">Sambungkan sekolah (sudah punya Apps Script)</button>
  <form onsubmit="subSetup(event)">
  <h2 class="text-[17px] font-bold mb-2">Sekolah</h2>
  ${SF('nama_sekolah','Nama sekolah',{r:1})}${SF('alamat','Alamat')}${SF('kode_desa','Kode desa')}${SF('kop_atas','Baris atas kop surat (opsional)',{p:'contoh: PEMERINTAH KABUPATEN ...'})}${SF('kota_ttd','Kota untuk tanda tangan',{p:'contoh: Jember'})}
