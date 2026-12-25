@@ -122,11 +122,12 @@ run('ask=async()=>true');
  ok('laporan mingguan dan bulanan memuat seluruh transaksi',minggu.includes('MINGGUAN KE-1')&&minggu.includes('Pencairan dana')&&bulan.includes('BULANAN')&&bulan.includes('November 2026'));
  ok('laporan keuangan bebas NaN dan undefined',![harian,minggu,bulan].some(h=>/NaN|undefined/.test(h)));
  ok('halaman Tugas dan Laporan memuat laporan harian, mingguan, bulanan tanpa galat',!/NaN|undefined/.test(run("V.tugas()"))&&run("V.laporan()").includes('Laporan harian, mingguan, dan bulanan'));
-run("db.CONFIG.npsn='30523505';db.CONFIG.kab_kota='JEMBER';db.CONFIG.provinsi='JAWA TIMUR';db.CONFIG.nama_p2sp='ABD. ROHIM';db.CONFIG.nama_pengawas='AMIRUL';db.CONFIG.no_pks='PKS/2026';db.CONFIG.tgl_pks='2026-07-27';db.CONFIG.dana_70=517660538");
+run("db.CONFIG.npsn='00000000';db.CONFIG.kab_kota='KABUPATEN CONTOH';db.CONFIG.provinsi='PROVINSI CONTOH';db.CONFIG.nama_p2sp='ABD. ROHIM';db.CONFIG.nama_pengawas='AMIRUL';db.CONFIG.no_pks='PKS/2026';db.CONFIG.tgl_pks='2026-07-27';db.CONFIG.dana_70=517660538");
  {const rv=[["h","2026-11-04"],["m",1],["b","2026-11"]].map(a=>run("cetakRevit('"+a[0]+"',"+JSON.stringify(a[1])+");$('print').innerHTML"));
- ok('Laporan Revit harian/mingguan/bulanan: kop program, NPSN, tanda tangan P2SP dan Pengawas, dokumentasi',rv.every(h=>h.includes('PROGRAM REVITALISASI')&&h.includes('30523505')&&h.includes('ABD. ROHIM')&&h.includes('DOKUMENTASI LAPORAN'))&&rv[0].includes('LAPORAN HARIAN')&&rv[1].includes('MINGGUAN KE-1')&&rv[2].includes('BULANAN'));
- ok('Laporan Revit memuat data PKS: total 1.401.165.955 dan Ruang Guru',rv.every(h=>h.includes('1.401.165.955')&&h.includes('Ruang Guru')&&h.includes('232.444.000')));
- ok('Isi RAB sesuai PKS: 11 item, total 1.334.545.000, tidak ganda saat diulang',run("(()=>{const b=db.DB_RAB;db.DB_RAB=[];isiRabPks();isiRabPks();const r=db.DB_RAB.reduce((a,x)=>a+jumlah(x),0)+'|'+db.DB_RAB.length;db.DB_RAB=b;return r})()")==='1334545000|11');
+ ok('Laporan Revit harian/mingguan/bulanan: kop program, NPSN, tanda tangan P2SP dan Pengawas, dokumentasi',rv.every(h=>h.includes('PROGRAM REVITALISASI')&&h.includes('00000000')&&h.includes('ABD. ROHIM')&&h.includes('DOKUMENTASI LAPORAN'))&&rv[0].includes('LAPORAN HARIAN')&&rv[1].includes('MINGGUAN KE-1')&&rv[2].includes('BULANAN'));
+ ok('Laporan Revit memakai item RAB pengguna, tanpa data bawaan',rv.every(h=>!h.includes('1.401.165.955')));
+ {run("db.DB_RAB.push({id_rab:'RAB-99',uraian_pekerjaan:'Contoh',volume:1,satuan:'Paket',harga_satuan:1000})");const h=['m','b'].map(k=>run("cetakP2SP('"+k+"',1);$('print').innerHTML"));run("db.DB_RAB.pop()");ok('Format P2SP tampil tanpa NaN',h.every(x=>x.includes('TOTAL PROGRES')&&!/NaN|undefined|Infinity/.test(x)));}
+ ok('Contoh menu RAB tanpa harga, tidak ganda',run("(()=>{const b=db.DB_RAB;db.DB_RAB=[];isiRabPks();isiRabPks();const r=db.DB_RAB.reduce((a,x)=>a+jumlah(x),0)+'|'+db.DB_RAB.length;db.DB_RAB=b;return r})()")==='0|5');
  ok('Laporan Revit bebas NaN dan undefined',!rv.some(h=>/NaN|undefined|Infinity/.test(h)));
  ok('halaman Laporan Revit tampil',run("V.lrevit()").includes('Lihat laporan'));}
  run("subPin(fo({sekretaris:'1111',mandor:'2222',kepsek:'3333',bendahara:'1111'}))");

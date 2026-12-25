@@ -4,10 +4,10 @@ const GAS=`// SI-REVITAL LITE - Backend Google Apps Script (v2)
 // 2) Jalankan fungsi izinkan() sekali, setujui izin Drive dan Sheet.
 // 3) Deploy > Aplikasi web: jalankan sebagai Saya, akses Siapa saja.
 
-const TOKEN = '3388932Fajar5557';
+const TOKEN = 'GANTI_TOKEN_INI';
 const FOLDER = 'SI-REVITAL';
 const TABLES = ['CONFIG', 'DB_RAB', 'DB_MATERIAL', 'DB_PEKERJA', 'TRX_MASUK', 'TRX_KELUAR', 'TRX_PROGRES', 'TRX_ABSEN', 'TRX_KEUANGAN', 'LOG_AKTIVITAS'];
-const TEXT_COLS = ['no_nota', 'supplier', 'nip_kepsek', 'kode_desa', 'tahun_anggaran', 'pin_sekretaris', 'pin_mandor', 'pin_kepsek', 'pin_bendahara', 'pin_operator'];
+const TEXT_COLS = ['no_nota', 'supplier', 'nip_kepsek', 'kode_desa', 'tahun_anggaran', 'rencana', 'pin_sekretaris', 'pin_mandor', 'pin_kepsek', 'pin_bendahara', 'pin_operator'];
 const SKIP_KEYS = ['gas_url', 'gas_token', 'gas_ver'];
 const SS = SpreadsheetApp.getActiveSpreadsheet();
 const PROP = PropertiesService.getScriptProperties();
@@ -36,7 +36,7 @@ function readConfig() {
 }
 
 function auth(token, pin) {
-  if (token && token === TOKEN) return 'admin';
+  if (token && token === TOKEN && TOKEN !== 'GANTI_TOKEN_INI') return 'admin';
   if (!pin) return null;
   if (Date.now() < Number(PROP.getProperty('LOCK') || 0)) return 'lock';
   const c = readConfig();

@@ -30,11 +30,6 @@ const rvTgl=d=>d?longD(d):'-';
 
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const tglS=d=>{if(!d)return '-';const[y,m,t]=d.split('-');return t+'-'+BLN[m-1]+'-'+y.slice(2)};
-/* Data bantuan sesuai PKS (Daftar Menu Revitalisasi Sesuai PKS): [nama, jumlah, satuan, nilai Rp] */
-const PKS={
- baru:[['Ruang Kelas Baru',1,'Ruang',232444000],['Ruang Administrasi',0,'Ruang',0],['Ruang Perpustakaan',0,'Ruang',0],['Ruang Laboratorium',0,'Ruang',0],['Ruang UKS',0,'Ruang',0],['Rumah Dinas Guru',0,'Ruang',0],['Ruang Inklusi',0,'Ruang',0],['Satap',0,'Unit',0],['Toilet Baru',0,'Unit',0]],
- rehab:[['Ruang Teori/Kelas 1',1,'Ruang',114801000],['Ruang Teori/Kelas 2',1,'Ruang',131668000],['Ruang Teori/Kelas 3',1,'Ruang',114802000],['Ruang Teori/Kelas 4',1,'Ruang',131672000],['Ruang Teori/Kelas 5',1,'Ruang',131684000],['Ruang Teori/Kelas 6',1,'Ruang',131684000],['Ruang Kepala Sekolah',1,'Ruang',62216000],['Ruang Guru',1,'Ruang',175152000],['Toilet (Kamar Mandi/WC)',1,'Ruang',83334000],['Penataan Lingkungan',0,'Lingkungan',0]],
- mebeler:['Mebeler (Perabot)',1,'Paket',25088000],admin:66620955};
 
 function cetakRevit(k,v){
  if(!v)return toast('Pilih tanggal, minggu, atau bulannya dulu.','err');
@@ -45,15 +40,8 @@ function cetakRevit(k,v){
  const naik=r=>sum(prog.filter(x=>x.id_rab===r.id_rab),'persen_hari_ini');
  const ln=(l,t)=>`<tr><td>${l}</td><td>: <span class="bl">${t}</span></td></tr>`;
  const bd=t=>`<tr><td colspan="6" class="g"><b>${t}</b></td></tr>`;
- const adm=num(c.nilai_admin)||PKS.admin,tot=[...PKS.baru,...PKS.rehab,PKS.mebeler].reduce((t,x)=>t+x[3],0)+adm;
- const rz=nm=>{const q=nm.toLowerCase().replace(/[^a-z0-9]/g,''),r=db.DB_RAB.find(r=>String(r.uraian_pekerjaan).toLowerCase().replace(/[^a-z0-9]/g,'').includes(q));return r?', realisasi '+fmt(kumSd(r.id_rab,z))+'%'+(naik(r)?' (naik '+fmt(naik(r))+'%)':''):''};
- const brs=(arr,real)=>arr.map((x,i)=>`<tr><td class="r2">${i+1}</td><td>${esc(x[0])}</td><td class="c">${x[1]}</td><td>${x[2]}</td><td class="r">${x[3]?fmt(x[3]):'-'}</td><td class="c">${x[3]?'Sesuai PKS'+(real?rz(x[0]):''):''}</td></tr>`).join('');
- const tabel=`<table class="lb"><tr><th style="width:34px">No.</th><th>Bantuan yang Diterima</th><th style="width:60px">Jumlah</th><th style="width:72px">Satuan</th><th style="width:120px">Nilai Rupiah</th><th style="width:190px">Keterangan</th></tr>
- ${bd('Bangun Baru')}${brs(PKS.baru,1)}${bd('Rehab')}${brs(PKS.rehab,1)}
- <tr><td></td><td class="g"><b>${PKS.mebeler[0]}</b></td><td class="c">${PKS.mebeler[1]}</td><td>${PKS.mebeler[2]}</td><td class="r">${fmt(PKS.mebeler[3])}</td><td class="c">Sesuai PKS</td></tr>
- <tr><td></td><td class="g"><b>Administrasi</b></td><td></td><td></td><td class="r">${fmt(adm)}</td><td class="c">Sesuai PKS</td></tr>
- <tr><td></td><td></td><td></td><td class="r">Jumlah</td><td class="r">${fmt(tot)}</td><td class="c">Sesuai PKS</td></tr></table>
- <p style="font-size:11px;margin:3px 0 0 28px">Catatan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Beri Tanda 0 jika tidak termasuk terima bantuan</p>`;
+ const adm=num(c.nilai_admin),tot=db.DB_RAB.reduce((t,r)=>t+jumlah(r),0)+adm;
+ const tabel=`<table class="lb"><tr><th>No.</th><th>Bantuan yang Diterima</th><th>Jumlah</th><th>Satuan</th><th>Nilai Rupiah</th><th>Keterangan</th></tr>${db.DB_RAB.map((r,i)=>`<tr><td class="r2">${i+1}</td><td>${esc(r.uraian_pekerjaan)}</td><td class="c">${fmt(r.volume)}</td><td>${esc(r.satuan)}</td><td class="r">${fmt(jumlah(r))}</td><td class="c">Realisasi ${fmt(kumSd(r.id_rab,z))}%</td></tr>`).join('')}<tr><td></td><td class="g"><b>Administrasi</b></td><td></td><td></td><td class="r">${fmt(adm)}</td><td></td></tr><tr><td></td><td></td><td></td><td class="r">Jumlah</td><td class="r">${fmt(tot)}</td><td></td></tr></table>`;
  const info=[['Tanggal Perjanjian Kerjasama (PKS)',rvTgl(c.tgl_pks)],['No. Perjanjian Kerjasama',esc(c.no_pks||'-')],['Tanggal Dana Masuk Ke Rek Sekolah',rvTgl(c.tgl_dana)],['Dana 70 %',c.dana_70?rp(c.dana_70):'-'],['Lampiran-lampiran','Dokumentasi progres '+fmt(f)+'% bangunan'],['Progres fisik sampai akhir periode',fmt(f)+'%'],['Realisasi dana keluar sampai akhir periode',rp(kasKeluar)]];
  const ttdBox=[['Kepala Sekolah',c.nama_kepsek],['P2SP',c.nama_p2sp],['Pengawas',c.nama_pengawas]];
  const p1=`<div class="lr frm"><h2>PROGRAM REVITALISASI SATUAN PENDIDIKAN SEKOLAH DASAR TAHUN ${esc(c.tahun_anggaran||'')}</h2><h2>LAPORAN ${jenis} (${fmt(f)}%)</h2><p style="text-align:center;font-size:11px;margin-bottom:6px">${per}</p>
@@ -75,12 +63,11 @@ function cetakRevit(k,v){
  $('print').hidden=false;$('print').scrollTop=0;
 }
 
-/* Isi item RAB sesuai PKS ke DB_RAB supaya langsung bisa dipilih di Progres harian (tidak menimpa, hanya menambah yang belum ada) */
+/* Contoh menu RAB tanpa harga: isi harga sesuai PKS sekolah masing-masing */
 function isiRabPks(){
- const nz=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
- const daftar=[...PKS.rehab.filter(x=>x[3]).map(x=>['Rehab '+x[0],x[1],x[2],x[3]]),['Pembangunan Ruang Kelas Baru (RKB)',1,'Ruang',PKS.baru[0][3]],['Perabot Ruang Kelas Baru (RKB)',1,'Paket',PKS.mebeler[3]]];
+ const daftar=['Pembangunan Ruang Kelas Baru (RKB)','Rehab Ruang Kelas','Rehab Ruang Administrasi','Rehab Toilet','Perabot'];
  let n=0;
- daftar.forEach(x=>{if(db.DB_RAB.some(r=>nz(r.uraian_pekerjaan)===nz(x[0])))return;db.DB_RAB.push({id_rab:'RAB-'+String(nextN(db.DB_RAB,'id_rab')).padStart(2,'0'),uraian_pekerjaan:x[0],volume:x[1],satuan:x[2],harga_satuan:x[3]});n++});
- if(!n)return toast('Semua item RAB sesuai PKS sudah ada.');
- log('Pengaturan','RAB diisi sesuai PKS: '+n+' item');commit();toast(n+' item RAB ditambahkan. Sekarang bisa dipilih di Progres harian.');go(page);
+ daftar.forEach(x=>{if(db.DB_RAB.some(r=>r.uraian_pekerjaan===x))return;db.DB_RAB.push({id_rab:'RAB-'+String(nextN(db.DB_RAB,'id_rab')).padStart(2,'0'),uraian_pekerjaan:x,volume:1,satuan:'Paket',harga_satuan:0});n++});
+ if(!n)return toast('Contoh menu sudah ada.');
+ log('Pengaturan','Contoh menu RAB ditambahkan: '+n);commit();toast('Contoh menu ditambahkan. Isi harganya sesuai PKS.');go(page);
 }

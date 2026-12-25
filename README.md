@@ -60,3 +60,8 @@ Keamanan: URL Web App bersifat publik, tetapi data hanya dikirim bila PIN benar.
 - Kas dan BKU: selain pencairan dana, bendahara mencatat pengeluaran lain (ATK, transport, konsumsi, pajak, sewa alat, lain-lain). Belanja material dan upah tetap otomatis dari halaman asalnya.
 - Laporan keuangan di halaman Laporan dan cetak: harian (pilih tanggal), mingguan (minggu 1 sampai 12 sesuai tanggal mulai), bulanan (pilih bulan). Isinya saldo awal, penerimaan, pengeluaran per jenis, rincian kas, belanja dan nota, upah, dengan tanda tangan Komite, Bendahara, dan Kepala Sekolah.
 - Backend: pasang ulang `backend/Code.gs` (PIN bendahara ikut diperiksa server) lalu deploy versi baru.
+
+## Untuk sekolah lain
+1. Buat Google Spreadsheet, tempel `backend/Code.gs`, ganti `GANTI_TOKEN_INI` dengan kata sandi Anda sendiri, jalankan `izinkan()`, lalu deploy sebagai aplikasi web.
+2. Isi URL `/exec` di `GAS_URL` (`js/core/config.js`) pada salinan Anda sendiri. Jangan commit TOKEN asli.
+3. Buka aplikasi dan lakukan Pengaturan awal. Format P2SP ada di menu Laporan Revit (peran Operator).
